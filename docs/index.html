@@ -5,159 +5,247 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HubSpot CRM MCP Server</title>
 <meta name="description" content="An MCP server connecting Claude to a HubSpot CRM — contacts, deals, tickets, and cross-object account summaries.">
-<link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
 <div class="topbar">
-  <div class="brand"><span class="dot" aria-hidden="true"></span> hubspot-crm-mcp-server</div>
-  <nav aria-label="Section navigation">
-    <a href="#what">What it does</a>
-    <a href="#tools">Tools</a>
-    <a href="#architecture">Architecture</a>
-    <a href="#demo">Demo</a>
-    <a href="#setup">Setup</a>
-    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle light/dark mode">
-      <span class="icon-dark" aria-hidden="true">&#9789;</span><span class="icon-light" aria-hidden="true">&#9728;&#65039;</span>
-    </button>
-  </nav>
+  <div class="container topbar-inner">
+    <a class="brand" href="#top" aria-label="hubspot-crm-mcp-server, back to top">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ec5ff"/><stop offset="1" stop-color="#b79bff"/></linearGradient></defs>
+        <path d="M12 2.5 20.5 7.25v9.5L12 21.5 3.5 16.75v-9.5L12 2.5Z" stroke="url(#lg)" stroke-width="1.6"/>
+        <circle cx="12" cy="12" r="2.6" fill="url(#lg)"/>
+        <path d="M12 9.4V5.6M14.3 13.3l3.3 1.9M9.7 13.3l-3.3 1.9" stroke="url(#lg)" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      hubspot-crm-mcp-server
+    </a>
+    <nav aria-label="Section navigation">
+      <a class="link" href="#what">Overview</a>
+      <a class="link" href="#tools">Tools</a>
+      <a class="link" href="#architecture">Architecture</a>
+      <a class="link" href="#demo">Demo</a>
+      <a class="link" href="#setup">Setup</a>
+      <div class="nav-actions">
+        <a class="btn-ghost" href="https://github.com/SaraMarubel/hubspot-crm-mcp-server">GitHub &#8599;</a>
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle light/dark mode">
+          <span class="icon-dark" aria-hidden="true">&#9789;</span><span class="icon-light" aria-hidden="true">&#9728;&#65039;</span>
+        </button>
+      </div>
+    </nav>
+  </div>
 </div>
 
 <main id="main">
-  <header class="hero">
+  <header class="hero" id="top">
     <div class="hero-bg" aria-hidden="true"></div>
-    <div class="hero-inner wrap">
-      <div class="kicker">Model Context Protocol Server</div>
-      <h1>Connect Claude to a real HubSpot CRM.</h1>
-      <p class="lede">
-        A small, focused MCP server exposing HubSpot contacts, deals, and support tickets as tools Claude
-        can call directly — search, create, update, and a cross-object account summary — built the way a
-        client engineer would ship a real customer integration, not a demo script.
-      </p>
-      <div class="badges">
-        <span class="badge status">26 tests passing</span>
-        <span class="badge">TypeScript</span>
-        <span class="badge">Official MCP SDK</span>
-        <span class="badge">Zero HubSpot SDK dependency</span>
-        <span class="badge">MIT licensed</span>
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow-mono"><span class="pulse" aria-hidden="true"></span>Model Context Protocol &middot; v0.1.0</div>
+        <h1>Connect Claude to your <span class="grad-text">HubSpot CRM.</span></h1>
+        <p class="lede">
+          An MCP server that turns HubSpot contacts, deals, and support tickets into tools Claude can call
+          directly — search, create, update, and one cross-object account brief. Built the way a client
+          engineer ships a customer integration: authenticated, tested, and honest about its limits.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/SaraMarubel/hubspot-crm-mcp-server">View source &#8599;</a>
+          <a class="btn btn-secondary" href="#setup">Setup guide</a>
+        </div>
+        <div class="hero-tags" aria-label="Technology">
+          <span>TypeScript</span><span>MCP SDK</span><span>Zod</span><span>Vitest</span><span>MIT</span>
+        </div>
       </div>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/SaraMarubel/hubspot-crm-mcp-server">View source on GitHub</a>
-        <a class="btn btn-secondary" href="https://github.com/SaraMarubel/hubspot-crm-mcp-server#setup">Setup guide</a>
+
+      <div class="term" role="img" aria-label="Terminal example: Claude calls the search_deals tool and receives two matching deals">
+        <div class="term-bar"><i></i><i></i><i></i><span class="title">claude &rsaquo; hubspot-crm</span></div>
+        <div class="term-body" aria-hidden="true"><span class="line" style="animation-delay:.2s"><span class="prompt">you &rsaquo;</span> <span class="cmd">Which deals are in the proposal stage?</span></span>
+<span class="line" style="animation-delay:.9s"><span class="dim">tool_call</span> <span class="key">search_deals</span> <span class="dim">{</span> <span class="key">dealStage</span><span class="dim">:</span> <span class="str">"presentationscheduled"</span> <span class="dim">}</span></span>
+<span class="line" style="animation-delay:1.6s"><span class="ok">&#10003;</span> <span class="dim">POST</span> api.hubapi.com/crm/v3/objects/deals/search</span>
+<span class="line" style="animation-delay:2.3s"><span class="h">Found 2 deal(s):</span></span>
+<span class="line" style="animation-delay:2.6s">- <span class="dim">[48213]</span> Acme Platform Expansion &mdash; $48,000.00</span>
+<span class="line" style="animation-delay:2.9s">- <span class="dim">[48977]</span> Northwind Renewal &mdash; $22,500.00</span></div>
+        <div class="term-caption">Illustrative output on sample data &mdash; format matches the real tool responses.</div>
       </div>
     </div>
   </header>
 
-  <div class="wrap">
+  <div class="stats">
+    <div class="container stats-grid" role="list" aria-label="Project at a glance">
+      <div class="stat" role="listitem"><div class="num">10</div><div class="lab">MCP tools</div></div>
+      <div class="stat" role="listitem"><div class="num">26</div><div class="lab">Unit tests &middot; no live creds</div></div>
+      <div class="stat" role="listitem"><div class="num">0</div><div class="lab">HubSpot SDK dependencies</div></div>
+      <div class="stat" role="listitem"><div class="num">v3 / v4</div><div class="lab">HubSpot REST API</div></div>
+    </div>
+  </div>
+
   <section class="block" id="what" aria-labelledby="what-h">
-    <h2 id="what-h">What it does</h2>
-    <p class="sub">The gap this fills, in plain terms.</p>
-    <p>
-      Enterprise customers who want Claude connected to their own business systems need someone to build
-      that connector. This server is that connector for HubSpot: it speaks the
-      <a href="https://modelcontextprotocol.io">Model Context Protocol</a>, a standard that lets Claude
-      call out to external tools, and translates each call into a real, authenticated HubSpot API request.
-    </p>
-    <p>
-      Ask Claude to find a contact, move a deal to a new stage, open a support ticket, or summarize an
-      account — and if this server is running, it actually happens in the CRM. Nothing here is simulated:
-      every tool makes a genuine HubSpot API call, with the same auth, error handling, and association
-      logic a production integration needs.
-    </p>
+    <div class="container">
+      <div class="sec-head">
+        <div class="eyebrow"><span class="idx">01</span> Overview</div>
+        <h2 id="what-h">The connector enterprise customers keep asking for.</h2>
+      </div>
+      <div class="two-col">
+        <div class="content prose">
+          <p>
+            Teams that want Claude working against their own business systems need someone to build the
+            bridge. This server is that bridge for HubSpot. It speaks the
+            <a href="https://modelcontextprotocol.io">Model Context Protocol</a> to Claude, and translates
+            each tool call into a real, authenticated HubSpot API request.
+          </p>
+          <p>
+            <strong>Nothing here is simulated.</strong> Ask Claude to find a contact, move a deal to a new
+            stage, open a support ticket, or summarize an account, and the change happens in the CRM — with
+            the same auth, error handling, and association logic a production integration needs.
+          </p>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="block" id="tools" aria-labelledby="tools-h">
-    <h2 id="tools-h">10 tools, 4 object types</h2>
-    <p class="sub">Full read/write coverage of the three CRM objects a sales or support team actually works in day to day, plus one tool that isn't a thin wrapper.</p>
-    <div class="tool-grid">
-      <article class="tool-card"><div class="cat">Contacts</div><code>search_contacts</code><div class="desc">Free-text search across name, email, company.</div></article>
-      <article class="tool-card"><div class="cat">Contacts</div><code>get_contact</code><div class="desc">Fetch one contact's full profile by ID.</div></article>
-      <article class="tool-card"><div class="cat">Contacts</div><code>create_contact</code><div class="desc">Create a new contact.</div></article>
-      <article class="tool-card"><div class="cat deals">Deals</div><code>search_deals</code><div class="desc">Search deals, optionally filtered by pipeline stage.</div></article>
-      <article class="tool-card"><div class="cat deals">Deals</div><code>get_deal</code><div class="desc">Fetch one deal, including its associated contacts.</div></article>
-      <article class="tool-card"><div class="cat deals">Deals</div><code>create_deal</code><div class="desc">Create a deal, optionally associated with a contact.</div></article>
-      <article class="tool-card"><div class="cat deals">Deals</div><code>update_deal_stage</code><div class="desc">Move a deal to a new pipeline stage.</div></article>
-      <article class="tool-card"><div class="cat tickets">Tickets</div><code>search_tickets</code><div class="desc">Search support tickets, optionally filtered by priority.</div></article>
-      <article class="tool-card"><div class="cat tickets">Tickets</div><code>create_ticket</code><div class="desc">Create a support ticket, optionally associated with a contact.</div></article>
-      <article class="tool-card"><div class="cat cross">Cross-object</div><code>get_account_summary</code><div class="desc">One contact's profile + every deal + every ticket, in a single brief.</div></article>
+    <div class="container">
+      <div class="sec-head">
+        <div class="eyebrow"><span class="idx">02</span> Tool surface</div>
+        <h2 id="tools-h">Ten tools across three CRM objects, plus one that isn't a thin wrapper.</h2>
+      </div>
+
+      <div class="tool-groups">
+        <article class="tool-group contacts">
+          <header><h3>Contacts</h3><span class="count">3 tools</span></header>
+          <ul>
+            <li><div class="tname">search_contacts <span class="chip">read</span></div><div class="tdesc">Free-text search across name, email, and company.</div></li>
+            <li><div class="tname">get_contact <span class="chip">read</span></div><div class="tdesc">Fetch one contact's full profile by ID.</div></li>
+            <li><div class="tname">create_contact <span class="chip w">write</span></div><div class="tdesc">Create a new contact record.</div></li>
+          </ul>
+        </article>
+        <article class="tool-group deals">
+          <header><h3>Deals</h3><span class="count">4 tools</span></header>
+          <ul>
+            <li><div class="tname">search_deals <span class="chip">read</span></div><div class="tdesc">Search deals, optionally filtered by pipeline stage.</div></li>
+            <li><div class="tname">get_deal <span class="chip">read</span></div><div class="tdesc">One deal plus its associated contacts.</div></li>
+            <li><div class="tname">create_deal <span class="chip w">write</span></div><div class="tdesc">Create a deal, optionally linked to a contact.</div></li>
+            <li><div class="tname">update_deal_stage <span class="chip w">write</span></div><div class="tdesc">Move a deal to a new pipeline stage.</div></li>
+          </ul>
+        </article>
+        <article class="tool-group tickets">
+          <header><h3>Tickets</h3><span class="count">2 tools</span></header>
+          <ul>
+            <li><div class="tname">search_tickets <span class="chip">read</span></div><div class="tdesc">Search support tickets, optionally by priority.</div></li>
+            <li><div class="tname">create_ticket <span class="chip w">write</span></div><div class="tdesc">Open a ticket, optionally linked to a contact.</div></li>
+          </ul>
+        </article>
+      </div>
+
+      <article class="tool-cross">
+        <div>
+          <div class="tname">get_account_summary <span class="chip">read</span></div>
+          <div class="tdesc">One contact's profile, every deal, and every ticket associated with them — fanned out in parallel and stitched into a single brief. The view a rep would otherwise assemble across three CRM tabs.</div>
+        </div>
+        <span class="tag">Cross-object</span>
+      </article>
     </div>
   </section>
 
   <section class="block" id="architecture" aria-labelledby="arch-h">
-    <h2 id="arch-h">Architecture</h2>
-    <p class="sub">Claude never talks to HubSpot directly — every call is mediated, authenticated, and shaped by this server.</p>
-    <svg class="arch-diagram" viewBox="0 0 760 160" role="img" aria-labelledby="arch-title arch-desc">
-      <title id="arch-title">Architecture diagram</title>
-      <desc id="arch-desc">Claude connects over stdio using the Model Context Protocol to the HubSpot CRM MCP Server, which makes authenticated REST API calls over HTTPS to HubSpot, covering contacts, deals, and tickets.</desc>
-      <defs>
-        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0,0 L10,5 L0,10 z" fill="var(--text-muted)"></path>
-        </marker>
-      </defs>
-      <!-- Claude box -->
-      <rect x="20" y="70" width="150" height="60" rx="10" fill="var(--surface-1)" stroke="var(--border)"></rect>
-      <text x="95" y="95" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-primary)">Claude</text>
-      <text x="95" y="113" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">Desktop / Code</text>
+    <div class="container">
+      <div class="sec-head">
+        <div class="eyebrow"><span class="idx">03</span> Architecture</div>
+        <h2 id="arch-h">Claude never touches HubSpot directly.</h2>
+        <p class="sub">Every call is mediated, validated, and authenticated by the server, which is the only component that ever holds a credential.</p>
+      </div>
 
-      <line x1="170" y1="100" x2="278" y2="100" stroke="var(--text-muted)" stroke-width="1.5" marker-end="url(#arrow)"></line>
-      <text x="224" y="88" text-anchor="middle" font-size="10" fill="var(--text-muted)">MCP / stdio</text>
+      <div class="diagram-panel">
+        <svg class="arch-diagram" viewBox="0 0 960 190" role="img" aria-labelledby="arch-title arch-desc">
+          <title id="arch-title">Architecture diagram</title>
+          <desc id="arch-desc">Claude connects over stdio using JSON-RPC and the Model Context Protocol to the HubSpot CRM MCP Server, which validates input with Zod and makes bearer-token authenticated HTTPS REST calls to the HubSpot CRM API.</desc>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--text-3)"></path>
+            </marker>
+          </defs>
 
-      <!-- Server box -->
-      <rect x="280" y="55" width="200" height="90" rx="10" fill="var(--surface-1)" stroke="var(--accent)" stroke-width="1.5"></rect>
-      <text x="380" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-primary)">hubspot-crm</text>
-      <text x="380" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-primary)">-mcp-server</text>
-      <text x="380" y="118" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">10 tools · Zod-validated</text>
-      <text x="380" y="132" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">input</text>
+          <rect x="20" y="55" width="200" height="80" rx="12" fill="var(--bg-elev)" stroke="var(--line-strong)"></rect>
+          <text x="120" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">Claude</text>
+          <text x="120" y="108" text-anchor="middle" font-size="11" fill="var(--text-3)">Desktop &#183; Code &#183; API</text>
 
-      <line x1="480" y1="100" x2="588" y2="100" stroke="var(--text-muted)" stroke-width="1.5" marker-end="url(#arrow)"></line>
-      <text x="534" y="88" text-anchor="middle" font-size="10" fill="var(--text-muted)">HTTPS / REST</text>
+          <line class="flow" x1="222" y1="95" x2="356" y2="95" stroke="var(--text-3)" stroke-width="1.5" marker-end="url(#arrow)"></line>
+          <text x="289" y="82" text-anchor="middle" font-size="10.5" fill="var(--text-3)">MCP &#183; JSON-RPC</text>
+          <text x="289" y="118" text-anchor="middle" font-size="10.5" fill="var(--text-3)">stdio</text>
 
-      <!-- HubSpot box -->
-      <rect x="590" y="70" width="150" height="60" rx="10" fill="var(--surface-1)" stroke="var(--border)"></rect>
-      <text x="665" y="95" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-primary)">HubSpot CRM</text>
-      <text x="665" y="113" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">API v3 / v4</text>
-    </svg>
-    <p>
-      The server holds the only HubSpot credential (a private-app access token, read from an environment
-      variable — never hard-coded or logged). Claude only ever sees the tool names, their typed inputs,
-      and the formatted text results; it has no direct network access to HubSpot at all.
-    </p>
+          <rect x="360" y="35" width="240" height="120" rx="14" fill="var(--bg-elev)" stroke="var(--accent)" stroke-width="1.6"></rect>
+          <text x="480" y="70" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--text)">hubspot-crm-mcp-server</text>
+          <text x="480" y="92" text-anchor="middle" font-size="11" fill="var(--text-3)">10 tools &#183; Zod-validated input</text>
+          <text x="480" y="112" text-anchor="middle" font-size="11" fill="var(--text-3)">errors &#8594; isError tool results</text>
+          <text x="480" y="134" text-anchor="middle" font-size="10.5" fill="var(--accent)">token from env only</text>
+
+          <line class="flow" x1="602" y1="95" x2="736" y2="95" stroke="var(--text-3)" stroke-width="1.5" marker-end="url(#arrow)"></line>
+          <text x="669" y="82" text-anchor="middle" font-size="10.5" fill="var(--text-3)">HTTPS &#183; REST</text>
+          <text x="669" y="118" text-anchor="middle" font-size="10.5" fill="var(--text-3)">Bearer token</text>
+
+          <rect x="740" y="55" width="200" height="80" rx="12" fill="var(--bg-elev)" stroke="var(--line-strong)"></rect>
+          <text x="840" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">HubSpot CRM</text>
+          <text x="840" y="108" text-anchor="middle" font-size="11" fill="var(--text-3)">API v3 &#183; v4</text>
+        </svg>
+      </div>
+
+      <div class="callouts">
+        <div class="callout"><h4>Least privilege</h4><p>The private-app token carries only contacts, deals, and tickets scopes, and lives in an environment variable — never hard-coded or logged.</p></div>
+        <div class="callout"><h4>Typed at the boundary</h4><p>Every tool input is validated with Zod before a request is built, so malformed calls fail fast with a clear message.</p></div>
+        <div class="callout"><h4>Failures stay visible</h4><p>A HubSpot auth or API error round-trips as a tool-level error Claude can read and react to, rather than crashing the server.</p></div>
+      </div>
+    </div>
   </section>
 
   <section class="block" id="demo" aria-labelledby="demo-h">
-    <h2 id="demo-h">Example interaction</h2>
-    <p class="sub">Real, tested output from <code>get_account_summary</code> — the cross-object tool that's the actual reason to put an MCP server in front of a CRM instead of just using its UI.</p>
-    <div class="demo-card">
-      <div class="demo-head">
-        <span class="prompt">&ldquo;Give me an account summary for contact 12345&rdquo;</span>
-        <span class="tag">get_account_summary</span>
+    <div class="container">
+      <div class="sec-head">
+        <div class="eyebrow"><span class="idx">04</span> Demo</div>
+        <h2 id="demo-h">One call, one full account brief.</h2>
       </div>
-      <pre># Account Summary — Ada Lovelace
-Email: ada@acme.com  |  Company: Acme Corp  |  Title: VP Engineering
-Lifecycle stage: customer
 
-## Deals (2)
-- Acme Platform Expansion — $48,000.00 — presentationscheduled
-- Acme Add-on Seats — $6,200.00 — closedwon
-Total deal value on record: $54,200.00
+      <div class="demo-grid">
+        <div class="demo-side">
+          <h3>get_account_summary</h3>
+          <p>The reason to put an MCP server in front of a CRM instead of just using its UI: contact, deals, and tickets fetched concurrently and returned as one readable brief Claude can reason over.</p>
+          <p class="why">Illustrative output built from this project's own test fixtures.</p>
+        </div>
+        <div class="term">
+          <div class="term-bar"><i></i><i></i><i></i><span class="title">get_account_summary &#123; contactId: "12345" &#125;</span></div>
+          <div class="term-body"><span class="h"># Account Summary — Ada Lovelace</span>
+<span class="dim">Email: ada@acme.com  |  Company: Acme Corp  |  Title: VP Engineering
+Lifecycle stage: customer</span>
 
-## Support tickets (1)
-- SSO login redirect loop [HIGH]</pre>
-      <div class="demo-note">Illustrative example built from this project's own test fixtures — format matches real tool output exactly, run here against sample data rather than a live account.</div>
+<span class="h">## Deals (2)</span>
+- Acme Platform Expansion — $48,000.00 — <span class="key">presentationscheduled</span>
+- Acme Add-on Seats — $6,200.00 — <span class="ok">closedwon</span>
+<span class="dim">Total deal value on record: $54,200.00</span>
+
+<span class="h">## Support tickets (1)</span>
+- SSO login redirect loop <span class="str">[HIGH]</span></div>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="block" id="setup" aria-labelledby="setup-h">
-    <h2 id="setup-h">Setup</h2>
-    <p class="sub">Five steps from clone to Claude calling real HubSpot tools. Full detail in the README.</p>
-    <ol class="step-list">
-      <li><strong>Install and build.</strong><pre>npm install
-npm run build</pre></li>
-      <li><strong>Create a HubSpot private app</strong> in a free <a href="https://developers.hubspot.com/docs/getting-started/account-types#developer-test-accounts">developer test account</a> (preloaded with sample data) — Settings &rarr; Integrations &rarr; Private Apps, with contacts/deals/tickets read+write scopes.</li>
-      <li><strong>Set the token</strong> — copy <code>.env.example</code> to <code>.env</code> and paste it in.</li>
-      <li><strong>Point Claude at it</strong> via your MCP client config (Claude Desktop or Claude Code):
-        <pre>{
+    <div class="container">
+      <div class="sec-head">
+        <div class="eyebrow"><span class="idx">05</span> Setup</div>
+        <h2 id="setup-h">From clone to Claude calling real HubSpot tools in five steps.</h2>
+        <p class="sub">Full detail lives in the README.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step"><div class="n">01</div><div class="body"><h3>Install and build</h3><pre>npm install
+npm run build</pre></div></div>
+        <div class="step"><div class="n">02</div><div class="body"><h3>Create a HubSpot private app</h3><p>In a free <a href="https://developers.hubspot.com/docs/getting-started/account-types#developer-test-accounts">developer test account</a> (preloaded with sample data): Settings &rarr; Integrations &rarr; Private Apps, with read and write scopes for contacts, deals, and tickets.</p></div></div>
+        <div class="step"><div class="n">03</div><div class="body"><h3>Set the token</h3><p>Copy <code class="inline">.env.example</code> to <code class="inline">.env</code> and paste the access token in.</p></div></div>
+        <div class="step"><div class="n">04</div><div class="body"><h3>Point Claude at it</h3><p>Add this to your Claude Desktop or Claude Code MCP config:</p><pre>{
   "mcpServers": {
     "hubspot-crm": {
       "command": "node",
@@ -165,39 +253,71 @@ npm run build</pre></li>
       "env": { "HUBSPOT_ACCESS_TOKEN": "your-token" }
     }
   }
-}</pre>
-      </li>
-      <li><strong>Or test it standalone</strong> with <code>npm run inspector</code> — opens the official MCP Inspector to call each tool directly, no Claude client required.</li>
-    </ol>
-  </section>
-
-  <section class="block" aria-labelledby="stack-h">
-    <h2 id="stack-h">Tech stack &amp; testing philosophy</h2>
-    <p class="sub">Small, readable, and honest about its own limitations.</p>
-    <div class="stack-row">
-      <span class="stack-pill"><span class="sw" style="background:var(--series-1)" aria-hidden="true"></span>TypeScript</span>
-      <span class="stack-pill"><span class="sw" style="background:var(--series-2)" aria-hidden="true"></span>@modelcontextprotocol/sdk</span>
-      <span class="stack-pill"><span class="sw" style="background:var(--series-3)" aria-hidden="true"></span>Zod</span>
-      <span class="stack-pill"><span class="sw" style="background:var(--series-4)" aria-hidden="true"></span>Vitest</span>
-      <span class="stack-pill"><span class="sw" style="background:var(--series-7)" aria-hidden="true"></span>GitHub Actions CI</span>
+}</pre></div></div>
+        <div class="step"><div class="n">05</div><div class="body"><h3>Or test it standalone</h3><p>Run <code class="inline">npm run inspector</code> to open the official MCP Inspector and call each tool directly — no Claude client required.</p></div></div>
+      </div>
     </div>
-    <p style="margin-top:20px;">
-      Every tool's business logic is a standalone exported function, separate from its MCP registration —
-      so it's directly unit-testable without spinning up a protocol transport. All 26 tests run against a
-      mocked <code>fetch</code>, so CI never needs a live HubSpot credential. The server was also verified
-      end-to-end with a real MCP client connected over stdio, including a genuine HubSpot API
-      authentication error round-tripping cleanly back through the protocol as a tool-level error rather
-      than a crash.
-    </p>
   </section>
 
-  <footer class="site">
-    Not affiliated with or endorsed by HubSpot. Independently built as a portfolio project.<br>
-    <a href="https://github.com/SaraMarubel/hubspot-crm-mcp-server">Source on GitHub</a> &middot;
-    <a href="https://modelcontextprotocol.io">About MCP</a>
-  </footer>
-  </div>
+  <section class="block" aria-labelledby="stack-h" style="border-bottom:none">
+    <div class="container">
+      <div class="sec-head">
+        <div class="eyebrow"><span class="idx">06</span> Stack</div>
+        <h2 id="stack-h">Small, readable, honest about its limits.</h2>
+      </div>
+      <div class="two-col">
+        <div class="content">
+          <div class="stack-row">
+            <span class="stack-pill"><i style="background:var(--c-contacts)" aria-hidden="true"></i>TypeScript</span>
+            <span class="stack-pill"><i style="background:var(--c-deals)" aria-hidden="true"></i>@modelcontextprotocol/sdk</span>
+            <span class="stack-pill"><i style="background:var(--c-tickets)" aria-hidden="true"></i>Zod</span>
+            <span class="stack-pill"><i style="background:var(--c-cross)" aria-hidden="true"></i>Vitest</span>
+            <span class="stack-pill"><i style="background:var(--accent)" aria-hidden="true"></i>GitHub Actions</span>
+          </div>
+          <div class="prose">
+            <p>
+              Every tool's business logic is a standalone exported function, separate from its MCP
+              registration, so it can be unit-tested without spinning up a protocol transport. All 26 tests
+              run against a mocked <code>fetch</code> — CI never needs a live HubSpot credential.
+            </p>
+            <p>
+              The server was also verified end-to-end with a real MCP client over stdio, including a genuine
+              HubSpot authentication error round-tripping cleanly back through the protocol as a tool-level
+              error instead of a crash.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer class="site">
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <div class="brand">hubspot-crm-mcp-server</div>
+        <p>An independent portfolio project demonstrating MCP server and API integration engineering.</p>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul>
+          <li><a href="https://github.com/SaraMarubel/hubspot-crm-mcp-server">Source on GitHub</a></li>
+          <li><a href="https://github.com/SaraMarubel/hubspot-crm-mcp-server#readme">README</a></li>
+          <li><a href="#setup">Setup guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul>
+          <li><a href="https://modelcontextprotocol.io">Model Context Protocol</a></li>
+          <li><a href="https://developers.hubspot.com/docs/api/crm/understanding-the-crm">HubSpot CRM API</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">Not affiliated with or endorsed by HubSpot or Anthropic. MIT licensed.</div>
+  </div>
+</footer>
 
 <script src="app.js"></script>
 </body>
