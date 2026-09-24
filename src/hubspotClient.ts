@@ -217,7 +217,8 @@ export function hubspotClientFromEnv(fetchImpl?: typeof fetch): HubSpotClient {
   if (!accessToken) {
     throw new Error(
       "HUBSPOT_ACCESS_TOKEN is not set. Create a private app in your HubSpot account " +
-        "(Settings -> Integrations -> Private Apps) and export its access token.",
+        "(Development -> Legacy apps -> Create legacy app -> Private) and export its access token. " +
+        "Setup guide: https://saramarubel.github.io/hubspot-crm-mcp-server/setup.html",
     );
   }
   return new HubSpotClient({ accessToken, fetchImpl });

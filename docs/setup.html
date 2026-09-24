@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up HubSpot access — HubSpot CRM MCP Server</title>
+<meta name="description" content="Step-by-step guide to creating a HubSpot private app, choosing scopes, and connecting the HubSpot CRM MCP server to Claude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=5">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="index.html" aria-label="hubspot-crm-mcp-server, back to overview">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ec5ff"/><stop offset="1" stop-color="#b79bff"/></linearGradient></defs>
+        <path d="M12 2.5 20.5 7.25v9.5L12 21.5 3.5 16.75v-9.5L12 2.5Z" stroke="url(#lg)" stroke-width="1.6"/>
+        <circle cx="12" cy="12" r="2.6" fill="url(#lg)"/>
+        <path d="M12 9.4V5.6M14.3 13.3l3.3 1.9M9.7 13.3l-3.3 1.9" stroke="url(#lg)" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      hubspot-crm-mcp-server
+    </a>
+    <nav aria-label="Primary">
+      <a class="link" href="index.html#what">Overview</a>
+      <a class="link" href="index.html#tools">Tools</a>
+      <a class="link" href="index.html#architecture">Architecture</a>
+      <a class="link" href="index.html#demo">Demo</a>
+      <a class="link" href="setup.html" aria-current="page" style="color:var(--text)">Setup guide</a>
+      <div class="nav-actions">
+        <a class="btn-ghost" href="https://github.com/SaraMarubel/hubspot-crm-mcp-server">GitHub &#8599;</a>
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle light/dark mode">
+          <span class="icon-dark" aria-hidden="true">&#9789;</span><span class="icon-light" aria-hidden="true">&#9728;&#65039;</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<main id="main">
+  <header class="hero compact">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="container hero-grid">
+      <div>
+        <div class="crumbs"><a href="index.html">Overview</a><span>/</span>Setup guide</div>
+        <div class="eyebrow-mono"><span class="pulse" aria-hidden="true"></span>Setup guide</div>
+        <h1>Get HubSpot access <span class="grad-text">ready for Claude.</span></h1>
+        <p class="lede">Create a private app, grant the six scopes the server needs, copy the token, and connect it to Claude. Everything you need is on this page, so you never have to hunt through HubSpot's docs.</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="container doc-layout">
+    <aside class="doc-toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#before">Before you start</a></li>
+        <li><a href="#account">1 &middot; Choose an account</a></li>
+        <li><a href="#app">2 &middot; Create the private app</a></li>
+        <li><a href="#scopes">3 &middot; Grant scopes</a></li>
+        <li><a href="#token">4 &middot; Copy the token</a></li>
+        <li><a href="#connect">5 &middot; Connect Claude</a></li>
+        <li><a href="#verify">6 &middot; Verify it works</a></li>
+        <li><a href="#trouble">Troubleshooting</a></li>
+        <li><a href="#refs">Official references</a></li>
+      </ol>
+    </aside>
+
+    <article class="doc">
+      <section id="before" aria-labelledby="before-h">
+        <div class="eyebrow">Prerequisites</div>
+        <h2 class="title" id="before-h">Before you start</h2>
+        <ul class="plain">
+          <li>A HubSpot account where you are a <strong>super admin</strong>. HubSpot only lets super admins create private apps.</li>
+          <li><strong>Node.js 20.6 or newer</strong> to run the server. 18+ works if you pass the token through your MCP client config rather than a <code class="inline">.env</code> file.</li>
+          <li>Claude Desktop or Claude Code. Optional: the MCP Inspector tests the server on its own.</li>
+        </ul>
+        <div class="note warn"><span class="ico">!</span><div>
+          <p><strong>Have some test records ready.</strong> A brand-new test account holds very little data, so searches will come back empty. Add a few contacts, deals and tickets first, or import HubSpot's sample CSV files.</p>
+        </div></div>
+      </section>
+
+      <section id="account" aria-labelledby="account-h">
+        <div class="eyebrow">Step 1</div>
+        <h2 class="title" id="account-h">Choose an account</h2>
+        <p>Pick where the private app will live. Either works for the server; they differ in how much you can trust the data.</p>
+        <div class="opt-grid">
+          <div class="opt rec">
+            <span class="badge-rec">Simplest</span>
+            <h3>A free HubSpot account</h3>
+            <p>A regular free CRM account where you are super admin. Add a handful of dummy records and you can demo everything.</p>
+            <ul><li>You create the private app here as a super admin</li><li>Use test data only, never real customer records</li></ul>
+          </div>
+          <div class="opt">
+            <h3>A developer test account</h3>
+            <p>A sandbox created from a developer account, kept separate from real customer data.</p>
+            <ul><li>Development &rsaquo; Testing &rsaquo; Test accounts &rsaquo; <strong>Create developer test account</strong></li><li>Up to 10 per account; cannot sync with other accounts</li><li>HubSpot's docs don't confirm legacy private apps are available inside them, so check before relying on it</li></ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="app" aria-labelledby="app-h">
+        <div class="eyebrow">Step 2</div>
+        <h2 class="title" id="app-h">Create the private app</h2>
+        <p>HubSpot now files private apps under <strong>legacy apps</strong>. They are still supported, which is all this server needs.</p>
+        <div class="path" role="list" aria-label="Menu path">
+          <span class="chip-step" role="listitem">Development</span><span class="sep" aria-hidden="true">&rsaquo;</span>
+          <span class="chip-step" role="listitem">Legacy apps</span><span class="sep" aria-hidden="true">&rsaquo;</span>
+          <span class="chip-step" role="listitem">Create legacy app</span><span class="sep" aria-hidden="true">&rsaquo;</span>
+          <span class="chip-step end" role="listitem">Private</span>
+        </div>
+        <ol class="plain">
+          <li>On the <strong>Basic Info</strong> tab, enter an app name such as <code class="inline">Claude CRM connector</code> and a short description.</li>
+          <li>Open the <strong>Scopes</strong> tab and click <strong>Add new scope</strong>.</li>
+          <li>Select the scopes in the next step, using the <em>Find a scope</em> search box, then click <strong>Update</strong>.</li>
+          <li>Click <strong>Create app</strong> and confirm in the dialog.</li>
+        </ol>
+      </section>
+
+      <section id="scopes" aria-labelledby="scopes-h">
+        <div class="eyebrow">Step 3</div>
+        <h2 class="title" id="scopes-h">Grant the six scopes</h2>
+        <p>Read and write for each object type. Nothing broader is requested.</p>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Object</th><th>Scopes</th><th>Used by</th></tr></thead>
+            <tbody>
+              <tr><td><span class="obj"><i class="dotc" style="background:var(--c-contacts)"></i>Contacts</span></td><td class="mono">crm.objects.contacts.read<br>crm.objects.contacts.write</td><td>search_contacts, get_contact, create_contact, get_account_summary</td></tr>
+              <tr><td><span class="obj"><i class="dotc" style="background:var(--c-deals)"></i>Deals</span></td><td class="mono">crm.objects.deals.read<br>crm.objects.deals.write</td><td>search_deals, get_deal, create_deal, update_deal_stage</td></tr>
+              <tr><td><span class="obj"><i class="dotc" style="background:var(--c-tickets)"></i>Tickets</span></td><td class="mono">crm.objects.tickets.read<br>crm.objects.tickets.write</td><td>search_tickets, create_ticket</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note"><span class="ico">i</span><div>
+          <p>HubSpot's scope picker may label the ticket scopes simply <code class="inline">tickets</code> (read and write). Pick those if the longer names don't appear. If a call later fails with <code class="inline">MISSING_SCOPES</code>, add the scope named in the error.</p>
+        </div></div>
+      </section>
+
+      <section id="token" aria-labelledby="token-h">
+        <div class="eyebrow">Step 4</div>
+        <h2 class="title" id="token-h">Copy the token</h2>
+        <p>Open the app you just created, choose the <strong>Auth</strong> tab, then <strong>Show token</strong> and <strong>Copy</strong>. It looks like this (masked example, format only):</p>
+<pre><span class="dim">pat-na1-</span>xxxxxxxx<span class="dim">-</span>xxxx<span class="dim">-</span>xxxx<span class="dim">-</span>xxxx<span class="dim">-</span>xxxxxxxxxxxx</pre>
+        <p>Give the token to the server through the <code class="inline">HUBSPOT_ACCESS_TOKEN</code> environment variable. Which method depends on how you run it:</p>
+        <ul class="plain">
+          <li><strong>From Claude:</strong> put it in the <code class="inline">env</code> block of the MCP config (step 5). Recommended.</li>
+          <li><strong>From a terminal:</strong> <code class="inline">export HUBSPOT_ACCESS_TOKEN="pat-..."</code> first, or run <code class="inline">node --env-file=.env dist/index.js</code> (Node 20.6+). The server does not read <code class="inline">.env</code> on its own.</li>
+        </ul>
+        <div class="note warn"><span class="ico">!</span><div>
+          <p><strong>Treat the token like a password.</strong> Never commit it or paste it into chat. <code class="inline">.env</code> is already git-ignored. If it leaks, rotate it in the app's Auth tab.</p>
+        </div></div>
+      </section>
+
+      <section id="connect" aria-labelledby="connect-h">
+        <div class="eyebrow">Step 5</div>
+        <h2 class="title" id="connect-h">Connect Claude</h2>
+        <p>Build the server once with <code class="inline">npm install &amp;&amp; npm run build</code>, then add it to your MCP config. In Claude Desktop on macOS the file is <code class="inline">~/Library/Application Support/Claude/claude_desktop_config.json</code>. Claude Code takes the same block in its MCP settings.</p>
+<pre>{
+  <span class="key">"mcpServers"</span>: {
+    <span class="key">"hubspot-crm"</span>: {
+      <span class="key">"command"</span>: <span class="str">"node"</span>,
+      <span class="key">"args"</span>: [<span class="str">"/absolute/path/to/hubspot-crm-mcp-server/dist/index.js"</span>],
+      <span class="key">"env"</span>: { <span class="key">"HUBSPOT_ACCESS_TOKEN"</span>: <span class="str">"pat-your-token"</span> }
+    }
+  }
+}</pre>
+        <p>Restart Claude so it picks up the new server.</p>
+      </section>
+
+      <section id="verify" aria-labelledby="verify-h">
+        <div class="eyebrow">Step 6</div>
+        <h2 class="title" id="verify-h">Verify it works</h2>
+        <p>Test the server on its own first, so you know the token and scopes are right before involving Claude:</p>
+<pre><span class="dim">export</span> HUBSPOT_ACCESS_TOKEN=<span class="str">"pat-your-token"</span>
+npm run inspector</pre>
+        <p>In the Inspector, run <code class="inline">search_contacts</code> with any query. You should see either matching contacts or <em>No contacts matched</em>, both of which prove the connection works. Then ask Claude: <em>"Search HubSpot for contacts at Acme"</em>.</p>
+      </section>
+
+      <section id="trouble" aria-labelledby="trouble-h">
+        <div class="eyebrow">Reference</div>
+        <h2 class="title" id="trouble-h">Troubleshooting</h2>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>You see</th><th>Likely cause</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">HUBSPOT_ACCESS_TOKEN is not set</td><td>The variable never reached the server process.</td><td>Add it to the MCP config <code>env</code> block, or export it / use <code>--env-file</code> in a terminal.</td></tr>
+              <tr><td>Authentication error / 401</td><td>Token missing, mistyped, or revoked.</td><td>Re-copy it from the app's Auth tab, with no spaces or quotes inside the value.</td></tr>
+              <tr><td class="mono">MISSING_SCOPES / 403</td><td>The private app lacks a scope for that object.</td><td>Add the scope named in the error, then retry.</td></tr>
+              <tr><td>"No contacts matched"</td><td>The account has little or no data.</td><td>Create a few test records, then search again.</td></tr>
+              <tr><td>create_ticket fails on pipeline or stage</td><td>The portal uses a custom ticket pipeline.</td><td>Known limitation: the tool assumes the default pipeline (see README).</td></tr>
+              <tr><td>HubSpot's docs page loads blank</td><td>Their docs are a JavaScript app and can fail with some browsers or blockers.</td><td>Use this page instead; every step you need is here.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="refs" aria-labelledby="refs-h">
+        <div class="eyebrow">Official docs</div>
+        <h2 class="title" id="refs-h">Official references</h2>
+        <ul class="links-list">
+          <li><a href="https://developers.hubspot.com/docs/apps/legacy-apps/private-apps/overview">Legacy private apps <span>developers.hubspot.com &#8599;</span></a></li>
+          <li><a href="https://developers.hubspot.com/docs/getting-started/account-types">Developer test accounts <span>developers.hubspot.com &#8599;</span></a></li>
+          <li><a href="https://developers.hubspot.com/docs/apps/legacy-apps/authentication/scopes">Scopes reference <span>developers.hubspot.com &#8599;</span></a></li>
+          <li><a href="https://developers.hubspot.com/docs/api-reference/latest/crm/understanding-the-crm">CRM API reference <span>developers.hubspot.com &#8599;</span></a></li>
+        </ul>
+      </section>
+    </article>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="container">
+    <div class="legal" style="margin-top:0;border-top:none;padding-top:0">
+      Not affiliated with or endorsed by HubSpot or Anthropic. Steps verified against HubSpot's public documentation; HubSpot may change its menus. &middot; <a href="index.html">Back to overview</a> &middot; <a href="https://github.com/SaraMarubel/hubspot-crm-mcp-server">Source on GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

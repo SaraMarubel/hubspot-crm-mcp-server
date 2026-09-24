@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -29,7 +29,7 @@
       <a class="link" href="#tools">Tools</a>
       <a class="link" href="#architecture">Architecture</a>
       <a class="link" href="#demo">Demo</a>
-      <a class="link" href="#setup">Setup</a>
+      <a class="link" href="setup.html">Setup guide</a>
       <div class="nav-actions">
         <a class="btn-ghost" href="https://github.com/SaraMarubel/hubspot-crm-mcp-server">GitHub &#8599;</a>
         <button class="theme-toggle" id="theme-toggle" aria-label="Toggle light/dark mode">
@@ -54,7 +54,7 @@
         </p>
         <div class="cta-row">
           <a class="btn btn-primary" href="https://github.com/SaraMarubel/hubspot-crm-mcp-server">View source &#8599;</a>
-          <a class="btn btn-secondary" href="#setup">Setup guide</a>
+          <a class="btn btn-secondary" href="setup.html">Setup guide</a>
         </div>
         <div class="hero-tags" aria-label="Technology">
           <span>TypeScript</span><span>MCP SDK</span><span>Zod</span><span>Vitest</span><span>MIT</span>
@@ -237,14 +237,14 @@ Lifecycle stage: customer</span>
       <div class="sec-head">
         <div class="eyebrow"><span class="idx">05</span> Setup</div>
         <h2 id="setup-h">From clone to Claude calling real HubSpot tools in five steps.</h2>
-        <p class="sub">Full detail lives in the README.</p>
+        <p class="sub">The short version. The <a href="setup.html">full HubSpot walkthrough</a> covers accounts, scopes, and troubleshooting.</p>
       </div>
 
       <div class="steps">
         <div class="step"><div class="n">01</div><div class="body"><h3>Install and build</h3><pre>npm install
 npm run build</pre></div></div>
-        <div class="step"><div class="n">02</div><div class="body"><h3>Create a HubSpot private app</h3><p>In a free <a href="https://developers.hubspot.com/docs/getting-started/account-types#developer-test-accounts">developer test account</a> (preloaded with sample data): Settings &rarr; Integrations &rarr; Private Apps, with read and write scopes for contacts, deals, and tickets.</p></div></div>
-        <div class="step"><div class="n">03</div><div class="body"><h3>Set the token</h3><p>Copy <code class="inline">.env.example</code> to <code class="inline">.env</code> and paste the access token in.</p></div></div>
+        <div class="step"><div class="n">02</div><div class="body"><h3>Create a HubSpot private app</h3><p>As a super admin: Development &rarr; Legacy apps &rarr; Create legacy app &rarr; Private, with read and write scopes for contacts, deals, and tickets. <a href="setup.html#app">Step-by-step guide &rarr;</a></p></div></div>
+        <div class="step"><div class="n">03</div><div class="body"><h3>Copy the token</h3><p>App &rarr; Auth tab &rarr; Show token. Pass it as <code class="inline">HUBSPOT_ACCESS_TOKEN</code> in your MCP config (next step) or export it in your shell.</p></div></div>
         <div class="step"><div class="n">04</div><div class="body"><h3>Point Claude at it</h3><p>Add this to your Claude Desktop or Claude Code MCP config:</p><pre>{
   "mcpServers": {
     "hubspot-crm": {
@@ -304,14 +304,14 @@ npm run build</pre></div></div>
         <ul>
           <li><a href="https://github.com/SaraMarubel/hubspot-crm-mcp-server">Source on GitHub</a></li>
           <li><a href="https://github.com/SaraMarubel/hubspot-crm-mcp-server#readme">README</a></li>
-          <li><a href="#setup">Setup guide</a></li>
+          <li><a href="setup.html">HubSpot setup guide</a></li>
         </ul>
       </div>
       <div>
         <h5>Resources</h5>
         <ul>
           <li><a href="https://modelcontextprotocol.io">Model Context Protocol</a></li>
-          <li><a href="https://developers.hubspot.com/docs/api/crm/understanding-the-crm">HubSpot CRM API</a></li>
+          <li><a href="https://developers.hubspot.com/docs/api-reference/latest/crm/understanding-the-crm">HubSpot CRM API</a></li>
         </ul>
       </div>
     </div>

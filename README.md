@@ -34,20 +34,27 @@ npm run build
 
 **2. Get a HubSpot access token**
 
-You don't need a paid HubSpot account — a free [developer test account](https://developers.hubspot.com/docs/getting-started/account-types#developer-test-accounts) comes preloaded with realistic sample CRM data, which is what this was built and tested against.
+Full walkthrough with troubleshooting: **[HubSpot setup guide](https://saramarubel.github.io/hubspot-crm-mcp-server/setup.html)**. In short, as a HubSpot **super admin**:
 
-1. In your HubSpot account: **Settings → Integrations → Private Apps → Create a private app**
-2. Under **Scopes**, grant:
+1. Go to **Development → Legacy apps → Create legacy app → Private** (HubSpot now files private apps under "legacy apps"; they remain supported).
+2. On the **Scopes** tab, grant read and write for each object:
    - `crm.objects.contacts.read` / `.write`
    - `crm.objects.deals.read` / `.write`
-   - `crm.objects.tickets.read` / `.write`
-3. Copy the generated access token
+   - `crm.objects.tickets.read` / `.write` (the scope picker may label these simply `tickets`)
+3. Click **Create app**, open the **Auth** tab, then **Show token** and **Copy**.
 
-**3. Configure the token**
+A free HubSpot account works. A [developer test account](https://developers.hubspot.com/docs/getting-started/account-types) is optional; HubSpot's docs don't confirm legacy private apps are available inside them. New accounts hold very little data, so add a few test contacts, deals, and tickets before trying the tools.
+
+> Note: this server has been verified against a mocked `fetch` and against HubSpot's real API for authentication-error handling. A full end-to-end run against live CRM data with a valid token is still to do.
+
+**3. Provide the token**
+
+The server reads `HUBSPOT_ACCESS_TOKEN` from its environment and does **not** load `.env` on its own. Either set it in your MCP client config (step 4, recommended), export it in your shell, or run with Node's env-file flag (Node 20.6+):
 
 ```bash
-cp .env.example .env
-# paste your token into .env
+export HUBSPOT_ACCESS_TOKEN="pat-your-token"
+# or
+node --env-file=.env dist/index.js
 ```
 
 **4. Point an MCP client at it**
