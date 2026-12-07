@@ -12,7 +12,7 @@ An [MCP](https://modelcontextprotocol.io) server that connects Claude directly t
 - Client alerts with a response plan and draft message for moments of crisis
 - A guided walkthrough from the top bar
 
-The demo is a front-end prototype. It runs entirely on made-up data stored in your browser, and it does not connect to HubSpot or to the MCP server.
+The demo opens with the problem it targets (helping account teams respond when a food distributor has a safety incident) and includes a product brief with sourced market figures, success metrics and untested assumptions.\n\nThe demo is a front-end prototype. It runs entirely on made-up data stored in your browser, and it does not connect to HubSpot or to the MCP server.
 
 ## Why this exists
 

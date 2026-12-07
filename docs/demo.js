@@ -112,6 +112,86 @@ function ticketTable(list) {
 const head = (title, sub, extra = "") => `<div class="page-head"><div><h1>${title}</h1><p>${sub}</p></div>${extra}</div>`;
 const teamLabel = () => team === "all" ? "All teams" : TEAMS[team].name;
 
+// ---------- product brief ----------
+// Market and legal facts are real and sourced. Larderline, its clients and its pricing are fictional.
+const SOURCES = {
+  fsa: "https://www.gov.uk/government/publications/food-standards-agency-june-2025-board-meeting/annual-report-of-incidents-resilience-and-prevention-202425-to-the-food-standards-agency-board",
+  law: "https://www.food.gov.uk/sites/default/files/media/document/Quick-reference-guide-Food-traceability-withdrawals-and-recalls.pdf",
+  defra: "https://www.gov.uk/government/statistics/agriculture-in-the-united-kingdom-2025/chapter-14-the-food-chain",
+  count: "https://statista.com/statistics/292473/food-beverages-tobacco-number-of-wholesalers-in-the-united-kingdom-uk",
+};
+const src = (key, label) => `<a href="${SOURCES[key]}" target="_blank" rel="noopener">${label}</a>`;
+
+function briefIntro() {
+  return `<section class="card intro" id="tour-intro">
+    <p><b>The problem this solves.</b> Larderline is a fictional company selling cold-chain monitoring and traceability software to UK food distributors: dairy, frozen and seafood firms, fresh produce suppliers and foodservice wholesalers.
+    By law, a food business with unsafe food has to withdraw or recall it immediately, and the Food Standards Agency was notified of 1,825 food and feed safety incidents in 2024/25.
+    When one hits a client, the account team needs to know what happened, what is already broken and who to call. In a typical setup that is spread across news sites, a CRM, a help desk and an inbox.
+    This workspace puts the alert, the account, its open tickets, a response plan and a draft message on one screen, so the rep can make a useful first call within the hour.
+    The market is large: food and drink wholesale added £18.3bn to the UK economy in 2024.</p>
+    <div class="head-actions"><a class="btn" href="#brief">Read the product brief</a>
+    <button type="button" class="btn primary" data-act="alert" data-id="n2">Run the recall scenario</button></div>
+  </section>`;
+}
+
+function viewBrief() {
+  const avg = ACCOUNTS.reduce((s, a) => s + a.value, 0) / ACCOUNTS.length;
+  const rows = [
+    ["Client records and deal pipeline", "Kept by hand", "Yes", "Yes"],
+    ["Open tickets beside the account", "No", "Depends on plan and setup", "Yes"],
+    ["Incident news tied to the account", "No", "Usually an integration or a manual search", "Yes (sample stories here)"],
+    ["Response plan and draft message", "No", "Team builds its own templates", "Ready on each alert"],
+  ];
+  return head("Product brief", "The problem, who has it, and how we would prove this solves it.",
+    `<button type="button" class="btn primary" data-act="alert" data-id="n2">Run the recall scenario</button>`) + `
+  <div class="brief">
+    <section class="card"><h2>Industry and problem</h2>
+      <p>UK food businesses must be able to trace who supplied them and which businesses they supplied, and must immediately withdraw or recall unsafe food and tell the authorities and their business customers (${src("law", "FSA and Food Standards Scotland guide")}). The FSA was notified of 1,825 food and feed safety incidents in England, Wales and Northern Ireland in 2024/25 (${src("fsa", "FSA incidents report")}).</p>
+      <p><b>The job to be done:</b> "When one of my clients has an incident, help me get them the right data and the right person before they have to chase me."</p></section>
+
+    <section class="card"><h2>Users and client base</h2>
+      <ul class="bullets">
+        <li><b>Account executive (primary user):</b> owns the relationship and the renewal, and is the person the client calls.</li>
+        <li><b>Sales team lead:</b> needs to see which accounts are at risk across the team.</li>
+        <li><b>Support engineer:</b> needs to know which ticket is blocking a client in a crisis.</li>
+        <li><b>Client base in this demo:</b> 12 fictional distributors in three segments (Cold Chain, Fresh Produce, Foodservice and Wholesale).</li>
+      </ul></section>
+
+    <section class="card"><h2>Customer reach</h2>
+      <ul class="bullets">
+        <li>Food and drink wholesale added <b>£18.3bn</b> of gross value in the UK in 2024, and had <b>232,000</b> employee jobs in Great Britain in 2025 (${src("defra", "Defra, Agriculture in the UK 2025")}).</li>
+        <li>There were about <b>17,000</b> food, drink and tobacco wholesalers in the UK in 2021 (${src("count", "Statista, from ONS data")}).</li>
+        <li><b>Illustrative only:</b> winning 1% of them would be about 170 clients. At this demo's made-up average of ${gbp(avg)} a year, that is about £${(170 * avg / 1e6).toFixed(1)}m in annual revenue. Real pricing and the share that run chilled fleets are not yet known.</li>
+        <li><b>Start narrow:</b> chilled and frozen distributors first, where a temperature failure is most costly.</li>
+      </ul></section>
+
+    <section class="card"><h2>Compared with other options</h2>
+      <div class="table-wrap"><table><thead><tr><th>What the rep needs</th><th>Spreadsheet and inbox</th><th>General CRM as it comes</th><th>This workspace</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}</tbody></table></div>
+      <p>General CRMs such as HubSpot can be configured to do much of this. The bet is that having it ready for food incidents saves setup effort and response time. In this demo it takes one click to go from an alert to the tickets, the plan and a drafted message. That has not been benchmarked against another tool.</p></section>
+
+    <section class="card"><h2>How we would measure success</h2>
+      <ul class="bullets">
+        <li><b>North star:</b> time from a critical alert to first contact with the client. Target: under one hour.</li>
+        <li>Share of critical alerts actioned the same day.</li>
+        <li>Follow-ups completed by their due date.</li>
+        <li>Renewal rate of accounts that had an incident.</li>
+        <li><b>Guardrail:</b> share of alerts that reps mark as irrelevant.</li>
+      </ul></section>
+
+    <section class="card"><h2>Assumptions to test and risks</h2>
+      <ul class="bullets">
+        <li><b>Not yet validated with users.</b> First step: interview five account managers and walk through their last client incident.</li>
+        <li>Assumes information really is spread across several tools and that this slows reps down.</li>
+        <li>News matched to the wrong company would cost trust quickly, so matching needs testing before alerts are automated.</li>
+        <li>Contacting a client mid-crisis can look like selling. Response plans put help first and pause sales steps.</li>
+      </ul></section>
+
+    <section class="card"><h2>Scope</h2>
+      <p><b>Built:</b> a front-end prototype on fictional data. <b>Next:</b> connect real HubSpot records through a secure backend, then add one news source and test how well it matches accounts. <b>Not in scope yet:</b> automated outreach.</p></section>
+  </div>`;
+}
+
 // ---------- views ----------
 function viewToday() {
   const fus = openFollowups();
@@ -124,7 +204,7 @@ function viewToday() {
   const hour = new Date().getHours();
 
   return head(`Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, ${ME.name.split(" ")[0]}`,
-    `${teamLabel()} · ${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}`) + `
+    `${teamLabel()} · ${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}`) + briefIntro() + `
     <div class="kpis">
       <a class="kpi" href="#followups"><span>Follow-ups due</span><b>${due.length}</b><small>${fus.filter(f => f.due < 0).length} overdue</small></a>
       <a class="kpi" href="#tickets"><span>Urgent and high tickets</span><b>${urgent.length}</b><small>${urgent.filter(t => t.hours > SLA_HOURS[t.priority]).length} past response time</small></a>
@@ -325,6 +405,7 @@ function showBrief(accountId) {
 
 // ---------- walkthrough ----------
 const TOUR = [
+  ["today", "#tour-intro", "The problem", "What this product is for. Run the recall scenario to see it end to end."],
   ["today", "#teamSelect", "Switch teams", "Three sales teams share this workspace. Pick one to see only its accounts, deals, tickets and alerts."],
   ["today", "#tour-crisis", "Start with who needs help", "Clients in trouble are listed first, each with the first move to make."],
   ["today", "#tour-followups", "Follow-up queue", "Tick the circle to log what happened and book the next step in one go."],
@@ -351,11 +432,11 @@ function showTour(i) {
 }
 
 // ---------- routing ----------
-const NAV = [["today", "Today"], ["followups", "Follow-ups"], ["pipeline", "Pipeline"], ["tickets", "Tickets"], ["accounts", "Accounts"], ["contacts", "Contacts"]];
+const NAV = [["brief", "Product brief"], ["today", "Today"], ["followups", "Follow-ups"], ["pipeline", "Pipeline"], ["tickets", "Tickets"], ["accounts", "Accounts"], ["contacts", "Contacts"]];
 
 function render() {
   const [route, arg] = (location.hash.slice(1) || "today").split("/");
-  const views = { today: viewToday, followups: viewFollowups, pipeline: viewPipeline, tickets: viewTickets, accounts: viewAccounts, contacts: viewContacts };
+  const views = { brief: viewBrief, today: viewToday, followups: viewFollowups, pipeline: viewPipeline, tickets: viewTickets, accounts: viewAccounts, contacts: viewContacts };
   $("view").innerHTML = route === "account" ? viewAccount(arg) : (views[route] || viewToday)();
   const counts = { followups: openFollowups().filter(f => f.due <= 0).length, tickets: openTickets().length };
   const current = route === "account" ? "accounts" : (views[route] ? route : "today");
