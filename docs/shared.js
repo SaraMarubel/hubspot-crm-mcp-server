@@ -2,13 +2,13 @@
    Both read and write the same browser storage, so a message sent on one side
    appears on the other, live if they are open in two tabs. */
 
-const STORE = "lozada-demo-v1";
+const STORE = "lozada-demo-v2";
 const SLA_HOURS = { URGENT: 4, HIGH: 12, MEDIUM: 48, LOW: 96 };
 
 // [accountId, from, name, text, hoursAgo]
 const MESSAGE_ROWS = [
   ["northgate", "client", "Anika Shah", "The trace export keeps timing out and we need it for the recall file.", 5],
-  ["northgate", "team", "Maya Okafor", "I've escalated it to engineering. I'll send you a manual export by 2pm.", 4],
+  ["northgate", "team", "Sarah Beltrán", "I've escalated it to engineering. I'll send you a manual export by 2pm.", 4],
   ["northgate", "client", "Anika Shah", "Thank you. Can the export include the vehicle ID for each reading?", 1],
   ["harbourline", "client", "Ollie Strand", "We've had a fire in cold store 2. The sensors there are down.", 3],
   ["brindle", "client", "Carys Morgan", "Please don't reconnect anything until our IT team clears it.", 6],

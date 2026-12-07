@@ -5,10 +5,10 @@
    workspace never looks stale. */
 
 const SELLER = { name: "Lozada", what: "cold-chain monitoring, traceability and route planning for food distributors" };
-const ME = { name: "Maya Okafor", role: "Account Executive, Cold Chain", team: "cold" };
+const ME = { name: "Sarah Beltrán", role: "Account Executive, Cold Chain", team: "cold" };
 
 const TEAMS = {
-  cold: { name: "Cold Chain", focus: "Dairy, frozen and seafood", lead: "Maya Okafor", color: "#2f6f9f" },
+  cold: { name: "Cold Chain", focus: "Dairy, frozen and seafood", lead: "Sarah Beltrán", color: "#2f6f9f" },
   produce: { name: "Fresh Produce", focus: "Growers, packers and importers", lead: "Tom Ashby", color: "#4c7a34" },
   food: { name: "Foodservice & Wholesale", focus: "Catering supply and dry goods", lead: "Leila Haddad", color: "#9a5b2e" },
 };
@@ -24,8 +24,8 @@ const STAGES = [
 
 // [id, team, name, city, owner, annualValue, status, health, depots, vehicles, renewalInDays, products, summary]
 const ACCOUNT_ROWS = [
-  ["northgate", "cold", "Northgate Dairy Distribution", "Leeds", "Maya Okafor", 86400, "Customer", "at-risk", 4, 62, 54, ["Temperature sensors", "Traceability"], "Chilled dairy to 900+ retailers across Yorkshire. Renewal is close and the recall puts our traceability data in the spotlight."],
-  ["harbourline", "cold", "Harbourline Seafoods", "Grimsby", "Maya Okafor", 64200, "Customer", "at-risk", 2, 28, 141, ["Temperature sensors"], "Chilled and frozen fish for restaurants and grocers. Single sensor product today, so there is room to add route planning."],
+  ["northgate", "cold", "Northgate Dairy Distribution", "Leeds", "Sarah Beltrán", 86400, "Customer", "at-risk", 4, 62, 54, ["Temperature sensors", "Traceability"], "Chilled dairy to 900+ retailers across Yorkshire. Renewal is close and the recall puts our traceability data in the spotlight."],
+  ["harbourline", "cold", "Harbourline Seafoods", "Grimsby", "Sarah Beltrán", 64200, "Customer", "at-risk", 2, 28, 141, ["Temperature sensors"], "Chilled and frozen fish for restaurants and grocers. Single sensor product today, so there is room to add route planning."],
   ["polarcrate", "cold", "Polar Crate Frozen Foods", "Swindon", "Dan Whitlock", 118000, "Customer", "healthy", 5, 94, 212, ["Temperature sensors", "Route planning"], "Fast-growing frozen distributor. Champion in operations, strong usage."],
   ["meadowvale", "cold", "Meadowvale Creameries", "Taunton", "Dan Whitlock", 39500, "Prospect", "watch", 1, 19, null, [], "Creamery that distributes its own range. Evaluating us against spreadsheets and a cheaper logger."],
   ["fenland", "produce", "Fenland Fresh Co-op", "Spalding", "Tom Ashby", 72800, "Customer", "watch", 3, 47, 88, ["Route planning", "Traceability"], "Grower co-operative with 40 members. Seasonal peaks drive most support volume."],
@@ -108,11 +108,11 @@ const FOLLOWUP_ROWS = [
 
 // [accountId, daysAgo, type, who, text]
 const ACTIVITY_ROWS = [
-  ["northgate", 1, "Call", "Maya Okafor", "Anika flagged a temperature excursion on one chilled route. Promised sensor history."],
-  ["northgate", 3, "Meeting", "Maya Okafor", "Quarterly review. Gareth wants two more depots included at renewal."],
-  ["northgate", 12, "Email", "Maya Okafor", "Sent draft renewal terms."],
-  ["harbourline", 6, "Call", "Maya Okafor", "Ollie interested in route planning for the restaurant round."],
-  ["harbourline", 26, "Email", "Maya Okafor", "Shared annual usage summary with Ruth."],
+  ["northgate", 1, "Call", "Sarah Beltrán", "Anika flagged a temperature excursion on one chilled route. Promised sensor history."],
+  ["northgate", 3, "Meeting", "Sarah Beltrán", "Quarterly review. Gareth wants two more depots included at renewal."],
+  ["northgate", 12, "Email", "Sarah Beltrán", "Sent draft renewal terms."],
+  ["harbourline", 6, "Call", "Sarah Beltrán", "Ollie interested in route planning for the restaurant round."],
+  ["harbourline", 26, "Email", "Sarah Beltrán", "Shared annual usage summary with Ruth."],
   ["polarcrate", 4, "Meeting", "Dan Whitlock", "Hannah confirmed Newport opens in spring."],
   ["meadowvale", 2, "Email", "Dan Whitlock", "Josie asked for site visit dates."],
   ["fenland", 5, "Call", "Tom Ashby", "Sian reports patchy signal at the packhouse."],
