@@ -28,7 +28,7 @@
       <a class="link" href="#what">Overview</a>
       <a class="link" href="#tools">Tools</a>
       <a class="link" href="#architecture">Architecture</a>
-      <a class="link" href="#demo">Demo</a>
+      <a class="link" href="demo.html">Live demo</a>
       <a class="link" href="setup.html">Setup guide</a>
       <div class="nav-actions">
         <a class="btn-ghost" href="https://github.com/SaraMarubel/hubspot-crm-mcp-server">GitHub &#8599;</a>
@@ -53,7 +53,8 @@
           engineer ships a customer integration: authenticated, tested, and honest about its limits.
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/SaraMarubel/hubspot-crm-mcp-server">View source &#8599;</a>
+          <a class="btn btn-primary" href="demo.html">Open the live demo</a>
+          <a class="btn btn-secondary" href="https://github.com/SaraMarubel/hubspot-crm-mcp-server">View source &#8599;</a>
           <a class="btn btn-secondary" href="setup.html">Setup guide</a>
         </div>
         <div class="hero-tags" aria-label="Technology">
@@ -98,7 +99,7 @@
             each tool call into a real, authenticated HubSpot API request.
           </p>
           <p>
-            <strong>Nothing here is simulated.</strong> Ask Claude to find a contact, move a deal to a new
+            <strong>The server makes real API calls.</strong> Ask Claude to find a contact, move a deal to a new
             stage, open a support ticket, or summarize an account, and the change happens in the CRM — with
             the same auth, error handling, and association logic a production integration needs.
           </p>
@@ -213,6 +214,7 @@
           <h3>get_account_summary</h3>
           <p>The reason to put an MCP server in front of a CRM instead of just using its UI: contact, deals, and tickets fetched concurrently and returned as one readable brief Claude can reason over.</p>
           <p class="why">Illustrative output built from this project's own test fixtures.</p>
+          <p><a href="demo.html">Open the sales workspace demo</a> to see a full team view built on fictional food distribution clients.</p>
         </div>
         <div class="term">
           <div class="term-bar"><i></i><i></i><i></i><span class="title">get_account_summary &#123; contactId: "12345" &#125;</span></div>

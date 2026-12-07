@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Larderline Sales Workspace (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo.css?v=1">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo"><span class="logo-mark" aria-hidden="true"></span>Larderline</div>
+    <nav id="nav" aria-label="Workspace"></nav>
+    <div class="side-foot">
+      <a href="index.html">About this project</a>
+      <button type="button" data-act="reset">Reset demo data</button>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="top">
+      <label class="sr-only" for="teamSelect">Team</label>
+      <select id="teamSelect"></select>
+      <label class="sr-only" for="search">Search accounts and contacts</label>
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="Search accounts or contacts" autocomplete="off">
+        <div id="searchResults" class="search-results" hidden></div>
+      </div>
+      <span class="demo-chip" title="Every company, person and news story in this workspace is made up.">Fictional data</span>
+      <button type="button" class="btn" data-act="tour">Walk through features</button>
+      <button type="button" class="btn bell" data-act="toggle-alerts">Alerts <span id="bellCount" class="count"></span></button>
+      <div class="me"><span class="avatar" id="meAvatar"></span><span><b id="meName"></b><small id="meRole"></small></span></div>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+
+  <aside class="alerts" id="alerts" aria-label="Client alerts"></aside>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Details" hidden></div>
+<div class="tour" id="tour" role="dialog" aria-label="Feature walkthrough" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="demo-data.js?v=1"></script>
+<script src="demo.js?v=1"></script>
+</body>
+</html>

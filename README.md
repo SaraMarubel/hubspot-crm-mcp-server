@@ -2,6 +2,18 @@
 
 An [MCP](https://modelcontextprotocol.io) server that connects Claude directly to a HubSpot CRM — search, create, and update contacts, deals, and support tickets, plus a cross-object account summary tool that stitches all three together into one brief. Built as a demonstration of the kind of integration work a client/solutions engineer actually ships: wiring a real customer's business system up to an AI assistant, with the auth, error handling, and test coverage a production integration needs — not a toy demo.
 
+## Live demo
+
+**[Open the sales workspace](https://saramarubel.github.io/hubspot-crm-mcp-server/demo.html)**: a signed-in view of how a sales team could work this CRM data. It follows a fictional supplier of cold-chain software selling to UK food distributors:
+
+- Three sales teams, 12 client accounts, with contacts, deals, tickets and activity history
+- A follow-up queue that logs the outcome and books the next step together
+- A drag-and-drop deal pipeline using HubSpot's default stage names
+- Client alerts with a response plan and draft message for moments of crisis
+- A guided walkthrough from the top bar
+
+The demo is a front-end prototype. It runs entirely on made-up data stored in your browser, and it does not connect to HubSpot or to the MCP server.
+
 ## Why this exists
 
 Enterprise customers who want to use Claude against their own tools need someone to build the connector. This repo is that connector for HubSpot: a small, focused MCP server exposing the CRM objects a sales/support team actually works with, so Claude can answer "what deals are in the proposal stage" or "summarize this account" against real data instead of a copy-pasted CRM export.
