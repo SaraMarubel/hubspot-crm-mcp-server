@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Larderline Sales Workspace (demo)</title>
+<title>Lozada Sales Workspace (demo)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="demo.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo.css?v=3">
 </head>
 <body>
 <div class="app">
   <aside class="side">
-    <div class="logo"><span class="logo-mark" aria-hidden="true"></span>Larderline</div>
+    <div class="logo"><span class="logo-mark" aria-hidden="true">L</span>Lozada</div>
     <nav id="nav" aria-label="Workspace"></nav>
     <div class="side-foot">
       <a href="index.html">About this project</a>
@@ -31,6 +31,7 @@
       </div>
       <span class="demo-chip" title="Every company, person and news story in this workspace is made up.">Fictional data</span>
       <button type="button" class="btn" data-act="tour">Walk through features</button>
+      <a class="btn accent" href="portal.html" target="_blank" rel="noopener">Client view</a>
       <button type="button" class="btn bell" data-act="toggle-alerts">Alerts <span id="bellCount" class="count"></span></button>
       <div class="me"><span class="avatar" id="meAvatar"></span><span><b id="meName"></b><small id="meRole"></small></span></div>
     </header>
@@ -45,7 +46,8 @@
 <div class="tour" id="tour" role="dialog" aria-label="Feature walkthrough" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="demo-data.js?v=2"></script>
-<script src="demo.js?v=2"></script>
+<script src="demo-data.js?v=3"></script>
+<script src="shared.js?v=3"></script>
+<script src="demo.js?v=3"></script>
 </body>
 </html>

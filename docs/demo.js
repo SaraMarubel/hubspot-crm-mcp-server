@@ -1,49 +1,18 @@
 /* Sales workspace demo. Plain JavaScript, no build step. Changes are kept in
    this browser only (localStorage). Data comes from demo-data.js. */
 
-const STORE = "larderline-demo-v1";
 const DAY = 86400000;
 
-// ---------- data ----------
-function seed() {
-  return {
-    deals: DEAL_ROWS.map(([id, account, name, value, stage, closeIn, contact, next]) => ({ id, account, name, value, stage, closeIn, contact, next })),
-    tickets: TICKET_ROWS.map(([id, account, subject, priority, status, hours, contact, detail]) => ({ id, account, subject, priority, status, hours, contact, detail })),
-    followups: FOLLOWUP_ROWS.map(([id, account, contact, type, title, due, why]) => ({ id, account, contact, type, title, due, why, done: false })),
-    activity: ACTIVITY_ROWS.map(([account, daysAgo, type, who, text]) => ({ account, daysAgo, type, who, text })),
-    read: [],
-    handled: [],
-  };
-}
-
-function load() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORE));
-    if (saved && saved.deals && saved.followups) return saved;
-  } catch (e) { /* fall back to fresh data */ }
-  return seed();
-}
 let db = load();
 const save = () => localStorage.setItem(STORE, JSON.stringify(db));
-
-const ACCOUNTS = ACCOUNT_ROWS.map(([id, team, name, city, owner, value, status, health, depots, vehicles, renewal, products, summary]) =>
-  ({ id, team, name, city, owner, value, status, health, depots, vehicles, renewal, products, summary }));
-const byId = Object.fromEntries(ACCOUNTS.map(a => [a.id, a]));
-const CONTACTS = CONTACT_ROWS.map(([account, name, role, kind, last], i) => ({
-  account, name, role, kind, last,
-  email: name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z ]/g, "").replace(/ /g, ".") + "@" + account + ".example",
-  phone: "07700 900" + String(101 + i),
-}));
 
 let team = "all";
 let ticketFilter = "open";
 let alertFilter = "all";
+let convo = null;
 
 // ---------- helpers ----------
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const gbp = n => "£" + Math.round(n).toLocaleString("en-GB");
-const initials = n => n.split(" ").map(w => w[0]).slice(0, 2).join("");
 const dateIn = days => new Date(Date.now() + days * DAY).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const ago = h => h < 24 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
 const dueLabel = d => d < 0 ? `${-d}d overdue` : d === 0 ? "Today" : d === 1 ? "Tomorrow" : dateIn(d);
@@ -55,10 +24,25 @@ const openFollowups = () => db.followups.filter(f => !f.done && inTeam(f.account
 const openDeals = () => db.deals.filter(d => d.stage !== "closedwon" && inTeam(d.account));
 const alertsNow = () => ALERT_ROWS.filter(n => inTeam(n.account));
 const PRIORITY_ORDER = { URGENT: 0, HIGH: 1, MEDIUM: 2, LOW: 3 };
-const SLA_HOURS = { URGENT: 4, HIGH: 12, MEDIUM: 48, LOW: 96 };
 
 const healthPill = h => `<span class="pill h-${h}">${{ healthy: "Healthy", watch: "Watch", "at-risk": "At risk" }[h]}</span>`;
 const prioPill = p => `<span class="pill p-${p.toLowerCase()}">${p[0] + p.slice(1).toLowerCase()}</span>`;
+const mono = id => `<span class="mono-badge t-${byId[id].team}" aria-hidden="true">${esc(initials(byId[id].name))}</span>`;
+const thread = id => db.messages.filter(m => m.account === id).sort((a, b) => a.at - b.at);
+const needsReply = id => { const t = thread(id); return t.length > 0 && t[t.length - 1].from === "client"; };
+const conversations = () => accounts().filter(a => thread(a.id).length).sort((a, b) => thread(b.id).at(-1).at - thread(a.id).at(-1).at);
+const clientReports = () => db.tickets.filter(t => t.fromClient && t.status !== "Resolved" && inTeam(t.account));
+const icon = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICONS = {
+  brief: "M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3",
+  today: "M3 11l9-7 9 7v9H3zM9 20v-6h6v6",
+  inbox: "M4 5h16v11H9l-5 4z",
+  followups: "M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18",
+  pipeline: "M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z",
+  tickets: "M4 7h16v4a2 2 0 000 4v3H4v-3a2 2 0 000-4z",
+  accounts: "M4 20V6l8-3v17M12 9h8v11M7 9h2M7 13h2M15 13h2",
+  contacts: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0",
+};
 const accLink = id => `<a href="#account/${id}">${esc(byId[id].name)}</a>`;
 const slaText = t => {
   if (t.status === "Resolved") return `<span class="muted">Resolved</span>`;
@@ -113,7 +97,7 @@ const head = (title, sub, extra = "") => `<div class="page-head"><div><h1>${titl
 const teamLabel = () => team === "all" ? "All teams" : TEAMS[team].name;
 
 // ---------- product brief ----------
-// Market and legal facts are real and sourced. Larderline, its clients and its pricing are fictional.
+// Market and legal facts are real and sourced. Lozada, its clients and its pricing are fictional.
 const SOURCES = {
   fsa: "https://www.gov.uk/government/publications/food-standards-agency-june-2025-board-meeting/annual-report-of-incidents-resilience-and-prevention-202425-to-the-food-standards-agency-board",
   law: "https://www.food.gov.uk/sites/default/files/media/document/Quick-reference-guide-Food-traceability-withdrawals-and-recalls.pdf",
@@ -124,7 +108,7 @@ const src = (key, label) => `<a href="${SOURCES[key]}" target="_blank" rel="noop
 
 function briefIntro() {
   return `<section class="card intro" id="tour-intro">
-    <p><b>The problem this solves.</b> Larderline is a fictional company selling cold-chain monitoring and traceability software to UK food distributors: dairy, frozen and seafood firms, fresh produce suppliers and foodservice wholesalers.
+    <p><b>The problem this solves.</b> Lozada is a fictional company selling cold-chain monitoring and traceability software to UK food distributors: dairy, frozen and seafood firms, fresh produce suppliers and foodservice wholesalers.
     By law, a food business with unsafe food has to withdraw or recall it immediately, and the Food Standards Agency was notified of 1,825 food and feed safety incidents in 2024/25.
     When one hits a client, the account team needs to know what happened, what is already broken and who to call. In a typical setup that is spread across news sites, a CRM, a help desk and an inbox.
     This workspace puts the alert, the account, its open tickets, a response plan and a draft message on one screen, so the rep can make a useful first call within the hour.
@@ -188,7 +172,7 @@ function viewBrief() {
       </ul></section>
 
     <section class="card"><h2>Scope</h2>
-      <p><b>Built:</b> a front-end prototype on fictional data. <b>Next:</b> connect real HubSpot records through a secure backend, then add one news source and test how well it matches accounts. <b>Not in scope yet:</b> automated outreach.</p></section>
+      <p><b>Built:</b> a front-end prototype of the sales workspace and a client portal, on fictional data shared in one browser. <b>Next:</b> connect real HubSpot records through a secure backend, then add one news source and test how well it matches accounts. <b>Not in scope yet:</b> automated outreach.</p></section>
   </div>`;
 }
 
@@ -203,14 +187,25 @@ function viewToday() {
   const renewals = accounts().filter(a => a.renewal && a.renewal <= 90).sort((a, b) => a.renewal - b.renewal);
   const hour = new Date().getHours();
 
-  return head(`Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, ${ME.name.split(" ")[0]}`,
-    `${teamLabel()} · ${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}`) + briefIntro() + `
+  const reports = clientReports();
+  const stageTotals = STAGES.slice(0, 5).map(([k, l]) => [l, db.deals.filter(d => d.stage === k && inTeam(d.account)).reduce((x, d) => x + d.value, 0)]);
+  const biggest = Math.max(1, ...stageTotals.map(x => x[1]));
+  const waiting = conversations().filter(a => needsReply(a.id)).length;
+  return `<div class="hero-band">
+      <div><p class="hero-date">${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} · ${teamLabel()}</p>
+      <h1>Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, ${ME.name.split(" ")[0]}</h1>
+      <p>${crises.length + reports.length} clients need help and ${waiting} ${waiting === 1 ? "is" : "are"} waiting for a reply.</p></div>
+      <div class="head-actions"><a class="btn light" href="#inbox">Open inbox</a><a class="btn ghost" href="portal.html" target="_blank" rel="noopener">See the client view</a></div>
+    </div>` + briefIntro() + `
     <div class="kpis">
-      <a class="kpi" href="#followups"><span>Follow-ups due</span><b>${due.length}</b><small>${fus.filter(f => f.due < 0).length} overdue</small></a>
-      <a class="kpi" href="#tickets"><span>Urgent and high tickets</span><b>${urgent.length}</b><small>${urgent.filter(t => t.hours > SLA_HOURS[t.priority]).length} past response time</small></a>
-      <a class="kpi" href="#pipeline"><span>Open pipeline</span><b>${gbp(pipeline)}</b><small>${openDeals().length} deals</small></a>
-      <a class="kpi" href="#accounts"><span>Accounts at risk</span><b>${risk.length}</b><small>${gbp(risk.reduce((s, a) => s + a.value, 0))} a year</small></a>
+      <a class="kpi k1" href="#followups">${icon(ICONS.followups)}<span>Follow-ups due</span><b>${due.length}</b><small>${fus.filter(f => f.due < 0).length} overdue</small></a>
+      <a class="kpi k2" href="#tickets">${icon(ICONS.tickets)}<span>Urgent and high tickets</span><b>${urgent.length}</b><small>${urgent.filter(t => t.hours > SLA_HOURS[t.priority]).length} past response time</small></a>
+      <a class="kpi k3" href="#pipeline">${icon(ICONS.pipeline)}<span>Open pipeline</span><b>${gbp(pipeline)}</b><small>${openDeals().length} deals</small></a>
+      <a class="kpi k4" href="#accounts">${icon(ICONS.accounts)}<span>Accounts at risk</span><b>${risk.length}</b><small>${gbp(risk.reduce((s, a) => s + a.value, 0))} a year</small></a>
     </div>
+    <section class="card"><h2>Pipeline by stage</h2><div class="bars">${stageTotals.map(([l, v]) => `<div class="bar-row"><span>${l}</span><div class="bar"><i style="width:${Math.round(v / biggest * 100)}%"></i></div><b>${gbp(v)}</b></div>`).join("")}</div></section>
+    ${reports.length ? `<section class="card report-card"><h2>Reported by clients through the portal</h2><ul class="crisis">${reports.map(t => `<li class="sev-critical"><div><div class="meta">${accLink(t.account)} · ${esc(t.contact)}</div><div class="fu-title">${esc(t.subject)}</div><div class="why">${esc(t.detail)}</div></div>
+      <button type="button" class="btn primary" data-act="reply" data-id="${t.account}">Reply to client</button></li>`).join("")}</ul></section>` : ""}
     <section class="card" id="tour-crisis">
       <h2>Clients who need help now</h2>
       ${crises.length ? `<ul class="crisis">${crises.map(n => `<li class="sev-${n.severity}">
@@ -271,7 +266,7 @@ function viewAccounts() {
       <p class="meta">${TEAMS[k].focus} · Team lead ${TEAMS[k].lead}</p>
       <div class="table-wrap"><table><thead><tr><th>Account</th><th>Status</th><th>Health</th><th>Annual value</th><th>Open deals</th><th>Open tickets</th><th>Owner</th></tr></thead><tbody>
       ${ACCOUNTS.filter(a => a.team === k).map(a => `<tr class="clickable" data-act="goto" data-id="account/${a.id}">
-        <td><a href="#account/${a.id}"><b>${esc(a.name)}</b></a><div class="meta">${a.city}</div></td><td>${a.status}</td><td>${healthPill(a.health)}</td>
+        <td><div class="who">${mono(a.id)}<div><a href="#account/${a.id}"><b>${esc(a.name)}</b></a><div class="meta">${a.city}</div></div></div></td><td>${a.status}</td><td>${healthPill(a.health)}</td>
         <td class="num">${gbp(a.value)}</td><td class="num">${db.deals.filter(d => d.account === a.id && d.stage !== "closedwon").length}</td>
         <td class="num">${db.tickets.filter(t => t.account === a.id && t.status !== "Resolved").length}</td><td>${esc(a.owner)}</td></tr>`).join("")}
       </tbody></table></div></section>`).join("");
@@ -294,7 +289,7 @@ function viewAccount(id) {
   const acts = db.activity.filter(x => x.account === id).sort((x, y) => x.daysAgo - y.daysAgo);
   const news = ALERT_ROWS.filter(n => n.account === id);
   return head(esc(a.name), `${a.city} · ${TEAMS[a.team].name} · Owner ${esc(a.owner)}`,
-    `<div class="head-actions"><button type="button" class="btn" data-act="brief" data-id="${id}">Account brief</button>
+    `<div class="head-actions"><a class="btn" href="portal.html?account=${id}" target="_blank" rel="noopener">What this client sees</a><button type="button" class="btn" data-act="reply" data-id="${id}">Message</button><button type="button" class="btn" data-act="brief" data-id="${id}">Account brief</button>
      <button type="button" class="btn primary" data-act="new-fu" data-id="${id}">Add follow-up</button></div>`) + `
     <section class="card summary"><div>${healthPill(a.health)} <span class="pill neutral">${a.status}</span><p>${esc(a.summary)}</p></div>
       <dl><dt>Annual value</dt><dd>${gbp(a.value)}</dd><dt>Depots</dt><dd>${a.depots}</dd><dt>Vehicles</dt><dd>${a.vehicles}</dd>
@@ -312,6 +307,27 @@ function viewAccount(id) {
         <section class="card"><h2>Tickets</h2><ul class="plain">${tickets.map(t => `<li><div><button type="button" class="link-btn strong" data-act="ticket" data-id="${t.id}">${esc(t.subject)}</button><div class="meta">${t.id} · ${esc(t.status)}</div></div><div class="right">${prioPill(t.priority)}</div></li>`).join("") || `<p class="empty">No tickets.</p>`}</ul></section>
       </div>
     </div>`;
+}
+
+function viewInbox() {
+  const list = conversations();
+  if (!convo || !inTeam(convo)) convo = (list.find(a => needsReply(a.id)) || list[0] || accounts()[0]).id;
+  const a = byId[convo];
+  const open = db.tickets.filter(t => t.account === convo && t.status !== "Resolved");
+  return head("Inbox", "Messages clients send from their portal. Replies appear on their side straight away.") + `
+  <div class="inbox">
+    <section class="card convo-list">${list.map(x => `<button type="button" class="convo ${x.id === convo ? "on" : ""}" data-act="convo" data-id="${x.id}">
+      ${mono(x.id)}<span class="convo-text"><b>${esc(x.name)}</b><span class="meta">${esc(thread(x.id).at(-1).text)}</span></span>
+      ${needsReply(x.id) ? `<span class="pill p-urgent">Reply</span>` : ""}</button>`).join("")}</section>
+    <section class="card chat">
+      <div class="chat-head"><div class="who">${mono(convo)}<div><a href="#account/${convo}"><b>${esc(a.name)}</b></a><div class="meta">${open.length} open ticket${open.length === 1 ? "" : "s"} · Owner ${esc(a.owner)}</div></div></div>
+        <a class="btn" href="portal.html?account=${convo}" target="_blank" rel="noopener">Client view</a></div>
+      ${threadHtml(thread(convo), "team")}
+      <form class="composer" data-form="reply"><label class="sr-only" for="replyBox">Reply to ${esc(a.name)}</label>
+        <textarea id="replyBox" data-keep="${convo}" rows="2" placeholder="Write a reply..."></textarea>
+        <button type="submit" class="btn primary">Send</button></form>
+    </section>
+  </div>`;
 }
 
 // ---------- alerts panel ----------
@@ -410,6 +426,7 @@ const TOUR = [
   ["today", "#tour-crisis", "Start with who needs help", "Clients in trouble are listed first, each with the first move to make."],
   ["today", "#tour-followups", "Follow-up queue", "Tick the circle to log what happened and book the next step in one go."],
   ["today", "#alerts", "Client alerts", "News about your accounts. Open one for why it matters, a response plan and a draft message."],
+  ["inbox", ".inbox", "Talk to clients", "Client messages land here. Open the client view in a second tab and watch replies arrive on their side."],
   ["pipeline", ".board", "Deal pipeline", "Drag deals between stages. Each card shows its next step."],
   ["account/northgate", ".summary", "One account, one page", "Health, contacts, deals, tickets, timeline and news together. Try the Account brief button."],
 ];
@@ -432,16 +449,17 @@ function showTour(i) {
 }
 
 // ---------- routing ----------
-const NAV = [["brief", "Product brief"], ["today", "Today"], ["followups", "Follow-ups"], ["pipeline", "Pipeline"], ["tickets", "Tickets"], ["accounts", "Accounts"], ["contacts", "Contacts"]];
+const NAV = [["brief", "Product brief"], ["today", "Today"], ["inbox", "Inbox"], ["followups", "Follow-ups"], ["pipeline", "Pipeline"], ["tickets", "Tickets"], ["accounts", "Accounts"], ["contacts", "Contacts"]];
 
 function render() {
   const [route, arg] = (location.hash.slice(1) || "today").split("/");
-  const views = { brief: viewBrief, today: viewToday, followups: viewFollowups, pipeline: viewPipeline, tickets: viewTickets, accounts: viewAccounts, contacts: viewContacts };
+  const views = { brief: viewBrief, inbox: viewInbox, today: viewToday, followups: viewFollowups, pipeline: viewPipeline, tickets: viewTickets, accounts: viewAccounts, contacts: viewContacts };
   $("view").innerHTML = route === "account" ? viewAccount(arg) : (views[route] || viewToday)();
-  const counts = { followups: openFollowups().filter(f => f.due <= 0).length, tickets: openTickets().length };
+  const counts = { inbox: conversations().filter(a => needsReply(a.id)).length, followups: openFollowups().filter(f => f.due <= 0).length, tickets: openTickets().length };
   const current = route === "account" ? "accounts" : (views[route] ? route : "today");
-  $("nav").innerHTML = NAV.map(([k, l]) => `<a href="#${k}" class="${k === current ? "on" : ""}">${l}${counts[k] ? `<span class="count">${counts[k]}</span>` : ""}</a>`).join("");
+  $("nav").innerHTML = NAV.map(([k, l]) => `<a href="#${k}" class="${k === current ? "on" : ""}"><span class="nav-label">${icon(ICONS[k])}${l}</span>${counts[k] ? `<span class="count">${counts[k]}</span>` : ""}</a>`).join("");
   renderAlerts();
+  scrollThreads();
 }
 
 function commit(message) { save(); render(); if (message) toast(message); }
@@ -457,6 +475,8 @@ document.addEventListener("click", e => {
 
   switch (act) {
     case "close": closeDrawer(); break;
+    case "convo": convo = id; render(); break;
+    case "reply": convo = id; closeDrawer(); if (location.hash === "#inbox") render(); else location.hash = "inbox"; break;
     case "goto": location.hash = id; break;
     case "tfilter": ticketFilter = id; render(); break;
     case "afilter": alertFilter = id; renderAlerts(); break;
@@ -510,6 +530,24 @@ document.addEventListener("click", e => {
       if (confirm("Reset the demo back to its starting data?")) { db = seed(); closeDrawer(); commit("Demo data reset"); }
       break;
   }
+});
+
+document.addEventListener("submit", e => {
+  if (e.target.dataset.form !== "reply") return;
+  e.preventDefault();
+  const text = $("replyBox").value.trim();
+  if (!text) return;
+  db.messages.push({ account: convo, from: "team", who: ME.name, text, at: Date.now() });
+  logActivity(convo, "Message", "Replied: " + text);
+  $("replyBox").value = "";
+  commit("Reply sent to the client portal");
+});
+
+// another tab (usually the client portal) changed the data
+window.addEventListener("storage", e => {
+  if (e.key !== STORE) return;
+  db = load();
+  keepTyping(render);
 });
 
 document.addEventListener("change", e => {

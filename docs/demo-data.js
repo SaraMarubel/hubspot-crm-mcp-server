@@ -4,7 +4,7 @@
    reserved drama range. Dates are stored as offsets from "today" so the
    workspace never looks stale. */
 
-const SELLER = { name: "Larderline", what: "cold-chain monitoring, traceability and route planning for food distributors" };
+const SELLER = { name: "Lozada", what: "cold-chain monitoring, traceability and route planning for food distributors" };
 const ME = { name: "Maya Okafor", role: "Account Executive, Cold Chain", team: "cold" };
 
 const TEAMS = {

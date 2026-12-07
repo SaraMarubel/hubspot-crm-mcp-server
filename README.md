@@ -4,13 +4,14 @@ An [MCP](https://modelcontextprotocol.io) server that connects Claude directly t
 
 ## Live demo
 
-**[Open the sales workspace](https://saramarubel.github.io/hubspot-crm-mcp-server/demo.html)**: a signed-in view of how a sales team could work this CRM data. It follows a fictional supplier of cold-chain software selling to UK food distributors:
+**[Open the sales workspace](https://saramarubel.github.io/hubspot-crm-mcp-server/demo.html)**: a signed-in view of how a sales team could work this CRM data. It follows Lozada, a fictional supplier of cold-chain software selling to UK food distributors:
 
 - Three sales teams, 12 client accounts, with contacts, deals, tickets and activity history
 - A follow-up queue that logs the outcome and books the next step together
 - A drag-and-drop deal pipeline using HubSpot's default stage names
 - Client alerts with a response plan and draft message for moments of crisis
 - A guided walkthrough from the top bar
+- A [client portal](https://saramarubel.github.io/hubspot-crm-mcp-server/portal.html) where customers message their account manager, report urgent problems, track requests and book calls. Open it in a second tab and the two sides update each other
 
 The demo opens with the problem it targets (helping account teams respond when a food distributor has a safety incident) and includes a product brief with sourced market figures, success metrics and untested assumptions.\n\nThe demo is a front-end prototype. It runs entirely on made-up data stored in your browser, and it does not connect to HubSpot or to the MCP server.
 
